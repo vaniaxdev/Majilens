@@ -1,6 +1,6 @@
 
 """
-Django settings for config project.
+Django settings for MajiLens project.
 """
 
 import os
@@ -8,24 +8,46 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
 load_dotenv(BASE_DIR / '.env')
 
+
+# SECURITY SETTINGS
+
 SECRET_KEY = os.getenv('SECRET_KEY')
+
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY is missing from the .env file.")
+
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
-# CARTO map configuration
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1,jingling-dexterous-retired.ngrok-free.dev'
+    ).split(',')
+    if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS',
+        'https://jingling-dexterous-retired.ngrok-free.dev'
+    ).split(',')
+    if origin.strip()
+]
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+
+# CARTO MAP CONFIGURATION
+
 CARTO_API_KEY = os.getenv('CARTO_API_KEY', '')
 
-ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    'jingling-dexterous-retired.ngrok-free.dev',
-]
 
-# CSRF trusted origins for ngrok
-CSRF_TRUSTED_ORIGINS = [
-    'https://jingling-dexterous-retired.ngrok-free.dev',
-]
+# APPLICATIONS
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -44,6 +66,9 @@ INSTALLED_APPS = [
     'vendors',
 ]
 
+
+# MIDDLEWARE
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -53,6 +78,9 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+
+# URL AND TEMPLATE CONFIGURATION
 
 ROOT_URLCONF = 'config.urls'
 
@@ -73,14 +101,40 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+
+# DATABASE CONFIGURATION
+
+DB_ENGINE = os.getenv(
+    'DB_ENGINE',
+    'django.db.backends.sqlite3'
+)
+
+if DB_ENGINE == 'django.db.backends.postgresql':
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': os.getenv('DB_NAME'),
+            'USER': os.getenv('DB_USER'),
+            'PASSWORD': os.getenv('DB_PASSWORD'),
+            'HOST': os.getenv('DB_HOST'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+
+# CUSTOM USER MODEL
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
+
+
+# PASSWORD VALIDATION
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -97,10 +151,16 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+
+# INTERNATIONALIZATION
+
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Africa/Nairobi'
 USE_I18N = True
 USE_TZ = True
+
+
+# STATIC FILES
 
 STATIC_URL = 'static/'
 
@@ -108,8 +168,44 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+
+# MEDIA FILES
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'MajiLens <noreply@majilens.com>'
+
+# EMAIL CONFIGURATION
+
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+)
+
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    'MajiLens <noreply@majilens.com>'
+)
+
+
+# PRODUCTION SECURITY
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+
+
+# DEFAULT PRIMARY KEY
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

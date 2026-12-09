@@ -27,3 +27,6 @@ Thumbs.db
 .env.*
 .pytest_cache/
 .coverage
+
+
+staticfiles/
