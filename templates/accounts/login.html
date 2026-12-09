@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login | MajiLens{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <img src="{% static 'images/majilens-drop.png' %}"
+                             alt="MajiLens water droplet"
+                             class="auth-brand-drop">
+
+                        <h1 class="h3 fw-bold mt-3">Welcome Back</h1>
+
+                        <p class="text-body-secondary">
+                            Log in to your MajiLens account.
+                        </p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="password" class="form-label">
+                                Password
+                            </label>
+
+                            <div class="input-group">
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    autocomplete="current-password"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary toggle-password"
+                                    data-target="password"
+                                    aria-label="Show password"
+                                    title="Show password"
+                                >
+                                    👁
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <div class="text-end mb-4">
+                            <a href="{% url 'password_reset' %}"
+                               class="small text-decoration-none">
+                                Forgot Password?
+                            </a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Log In
+                        </button>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0">
+                        Don't have an account?
+                        <a href="{% url 'register' %}">Sign up</a>
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

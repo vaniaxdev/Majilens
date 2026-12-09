@@ -1,0 +1,266 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Water Vendors | MajiLens{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <span class="text-primary fw-semibold">WATER PROVIDERS</span>
+            <h1 class="fw-bold mt-2">Find Water Vendors</h1>
+            <p class="text-body-secondary">
+                Discover water suppliers and explore available services in your area.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'compare_prices' %}" class="btn btn-outline-primary">
+                Compare Water Prices
+            </a>
+
+            {% if user.is_authenticated and user.account_type == 'water_provider' %}
+                <a href="{% url 'register_vendor' %}" class="btn btn-primary">
+                    Register Your Business
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="GET">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label for="vendor-search" class="form-label fw-semibold">
+                            Search vendors
+                        </label>
+                        <input type="text" id="vendor-search" name="search"
+                               class="form-control"
+                               placeholder="Business name or description"
+                               value="{{ search_query }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="vendor-county" class="form-label fw-semibold">
+                            County
+                        </label>
+                        <select id="vendor-county" name="county" class="form-select">
+                            <option value="">All Counties</option>
+                            {% for county in counties %}
+                                <option value="{{ county }}"
+                                    {% if county_filter == county %}selected{% endif %}>
+                                    {{ county }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="vendor-location" class="form-label fw-semibold">
+                            Location
+                        </label>
+                        <input type="text" id="vendor-location" name="location"
+                               class="form-control"
+                               placeholder="Enter location"
+                               value="{{ location_filter }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <a href="{% url 'vendor_list' %}" class="text-decoration-none small">
+                        Clear filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="mb-3">
+        {% if search_query or county_filter or location_filter %}
+            <p class="text-body-secondary">
+                Showing {{ vendors|length }} matching vendor{{ vendors|length|pluralize }}.
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Interactive Map -->
+    <div class="card border-0 shadow-sm rounded-4 mb-5">
+        <div class="card-body p-4">
+            <h4 class="fw-bold">Explore Vendors on the Map</h4>
+            <p class="text-body-secondary">
+                View the geographical locations of registered water vendors.
+                Search results will be highlighted on the map.
+            </p>
+
+            <div id="vendor-map"
+                 style="height: 430px; width: 100%; border-radius: 12px;">
+            </div>
+
+            <p class="small text-body-secondary mt-3 mb-0">
+                Map data © OpenStreetMap contributors, tiles © CARTO.
+            </p>
+        </div>
+    </div>
+
+    <!-- Vendor Listings -->
+    <div class="row g-4">
+
+        {% for vendor in vendors %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="fw-bold mb-0">{{ vendor.business_name }}</h5>
+
+                            {% if vendor.is_verified %}
+                                <span class="badge bg-success">Verified</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not verified</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="text-body-secondary">
+                            {{ vendor.description|default:"No business description provided." }}
+                        </p>
+
+                        <hr>
+
+                        <p class="mb-2"><strong>County:</strong> {{ vendor.county }}</p>
+                        <p class="mb-2"><strong>Location:</strong> {{ vendor.location }}</p>
+                        <p class="mb-0"><strong>Contact:</strong> {{ vendor.contact_phone }}</p>
+
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <h4 class="fw-semibold">No water vendors found</h4>
+                    <p class="text-body-secondary">
+                        Try changing your search or filters.
+                    </p>
+                </div>
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- Vendor Coordinates -->
+    <div id="vendor-map-data" class="d-none">
+        {% for vendor in vendors %}
+            {% if vendor.latitude != None and vendor.longitude != None %}
+                <div class="vendor-map-marker"
+                     data-name="{{ vendor.business_name }}"
+                     data-location="{{ vendor.location }}"
+                     data-county="{{ vendor.county }}"
+                     data-lat="{{ vendor.latitude }}"
+                     data-lng="{{ vendor.longitude }}">
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+</section>
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const mapElement = document.getElementById('vendor-map');
+
+    if (!mapElement || typeof L === 'undefined') {
+        return;
+    }
+
+    const map = L.map('vendor-map').setView([-0.0236, 37.9062], 6);
+
+    const cartoApiKey = "{{ CARTO_API_KEY|escapejs }}";
+
+    if (!cartoApiKey) {
+        mapElement.innerHTML =
+            '<div class="alert alert-warning m-3">Map API key is missing. Check your CARTO configuration.</div>';
+        return;
+    }
+
+    L.tileLayer(
+        'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' +
+        encodeURIComponent(cartoApiKey),
+        {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            maxZoom: 20
+        }
+    ).addTo(map);
+
+    const markers = [];
+
+    document.querySelectorAll('.vendor-map-marker').forEach(function (item) {
+
+        const latitude = Number(item.dataset.lat);
+        const longitude = Number(item.dataset.lng);
+
+        if (!Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 || latitude > 90 ||
+            longitude < -180 || longitude > 180) {
+            return;
+        }
+
+        const marker = L.marker([latitude, longitude]).addTo(map);
+
+        const popup = document.createElement('div');
+
+        const name = document.createElement('strong');
+        name.textContent = item.dataset.name;
+
+        const location = document.createElement('p');
+        location.className = 'mb-0 mt-1';
+        location.textContent =
+            item.dataset.location + ', ' + item.dataset.county;
+
+        popup.appendChild(name);
+        popup.appendChild(location);
+
+        marker.bindPopup(popup);
+        markers.push(marker);
+    });
+
+    // Automatically focus the map on matching search results.
+    if (markers.length === 1) {
+
+        map.setView(markers[0].getLatLng(), 15);
+        markers[0].openPopup();
+
+    } else if (markers.length > 1) {
+
+        map.fitBounds(
+            L.featureGroup(markers).getBounds().pad(0.2),
+            { maxZoom: 15 }
+        );
+
+    }
+
+    setTimeout(function () {
+        map.invalidateSize();
+    }, 200);
+
+});
+</script>
+
+{% endblock %}

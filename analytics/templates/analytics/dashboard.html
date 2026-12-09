@@ -1,0 +1,878 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | MajiLens{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e9eef2;
+        border-radius: 14px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .dashboard-card h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-card p {
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+
+    .dashboard-section-title {
+        font-weight: 700;
+        margin-bottom: 18px;
+        color: #183b56;
+    }
+
+    .dashboard-chart-card {
+        background: #fff;
+        border: 1px solid #e9eef2;
+        border-radius: 14px;
+        padding: 22px;
+        height: 100%;
+    }
+
+    .dashboard-chart-container {
+        position: relative;
+        height: 280px;
+    }
+
+    .dashboard-table {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .dashboard-table th {
+        background: #f4f7f9;
+        color: #405466;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .dashboard-table td {
+        vertical-align: middle;
+    }
+
+    .dashboard-action {
+        border-radius: 10px;
+        padding: 10px 17px;
+        font-weight: 600;
+    }
+
+    .dashboard-muted {
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Dashboard heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard</h2>
+
+            <p class="dashboard-muted mb-0">
+                Welcome,
+                {{ request.user.first_name|default:request.user.email }}
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{% url 'home' %}"
+               class="btn btn-outline-secondary dashboard-action">
+                <i class="bi bi-house me-1"></i>
+                Home
+            </a>
+
+            <a href="{% url 'water_calculator' %}"
+               class="btn btn-outline-primary dashboard-action">
+                <i class="bi bi-calculator me-1"></i>
+                Water Calculator
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADMIN DASHBOARD -->
+    {% if is_admin %}
+
+        <div class="mb-4">
+            <h4 class="dashboard-section-title">
+                Platform Overview
+            </h4>
+
+            <p class="dashboard-muted">
+                Monitor community reports and water vendor activity across MajiLens.
+            </p>
+        </div>
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>Total Reports</p>
+                    <h3>{{ total_reports }}</h3>
+                    <span class="small dashboard-muted">Community submissions</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>Pending Reports</p>
+                    <h3 class="text-warning">{{ pending_reports }}</h3>
+                    <span class="small dashboard-muted">Awaiting attention</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>Total Vendors</p>
+                    <h3>{{ total_vendors }}</h3>
+                    <span class="small dashboard-muted">Registered providers</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>Verified Vendors</p>
+                    <h3 class="text-success">{{ verified_vendors }}</h3>
+                    <span class="small dashboard-muted">Verified providers</span>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Report categories -->
+        <div class="mb-5">
+            <h4 class="dashboard-section-title">
+                Report Categories
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Water Shortages</p>
+                        <h3>{{ shortage_reports }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Water Interruptions</p>
+                        <h3>{{ interruption_reports }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Water Restorations</p>
+                        <h3>{{ restoration_reports }}</h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Vendor overview -->
+        <div class="mb-5">
+            <h4 class="dashboard-section-title">
+                Vendor Overview
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Active Vendors</p>
+                        <h3>{{ active_vendors }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Available Prices</p>
+                        <h3>{{ available_prices }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Unverified Vendors</p>
+                        <h3>{{ unverified_vendors }}</h3>
+                        <span class="small dashboard-muted">
+                            Vendor verification overview
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- All community reports -->
+        <div class="mb-5">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h4 class="dashboard-section-title mb-0">
+                    Recent Community Reports
+                </h4>
+
+                <span class="small dashboard-muted">
+                    Latest 10 submissions
+                </span>
+            </div>
+
+            <div class="table-responsive dashboard-table">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Report</th>
+                            <th>Reported By</th>
+                            <th>Type</th>
+                            <th>County</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for report in all_reports %}
+
+                            <tr>
+                                <td>{{ report.title }}</td>
+
+                                <td>
+                                    {{ report.reported_by.email }}
+                                </td>
+
+                                <td>
+                                    {{ report.get_report_type_display }}
+                                </td>
+
+                                <td>{{ report.county }}</td>
+
+                                <td>
+                                    {% if report.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    {% elif report.status == 'in_progress' %}
+                                        <span class="badge bg-info text-dark">
+                                            In Progress
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            Resolved
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ report.created_at|date:"d M Y" }}</td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="text-center py-4 dashboard-muted">
+                                    No community reports have been submitted yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+
+    <!-- WATER PROVIDER DASHBOARD -->
+    {% elif is_water_provider %}
+
+        <div class="mb-4">
+            <h4 class="dashboard-section-title">
+                Water Provider Dashboard
+            </h4>
+
+            <p class="dashboard-muted">
+                Manage your vendor profile, water container prices and availability.
+            </p>
+        </div>
+
+
+        {% if vendor_profile %}
+
+            <div class="dashboard-card mb-4">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+
+                    <div>
+                        <h4 class="fw-bold mb-2">
+                            {{ vendor_profile.business_name }}
+                        </h4>
+
+                        <p class="mb-1">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            {{ vendor_profile.location }},
+                            {{ vendor_profile.county }}
+                        </p>
+
+                        <p class="mb-2">
+                            <i class="bi bi-telephone me-1"></i>
+                            {{ vendor_profile.contact_phone }}
+                        </p>
+
+                        {% if vendor_profile.is_verified %}
+                            <span class="badge bg-success">
+                                Verified Vendor
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Verification Pending
+                            </span>
+                        {% endif %}
+
+                        {% if vendor_profile.is_active %}
+                            <span class="badge bg-primary">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'manage_vendor_prices' %}"
+                       class="btn btn-primary dashboard-action">
+                        Manage Prices
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="row g-4 mb-5">
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <p>My Price Listings</p>
+                        <h3>{{ my_vendor_prices_count }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <p>Available Listings</p>
+                        <h3 class="text-success">{{ my_available_prices }}</h3>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="mb-5">
+
+                <h4 class="dashboard-section-title">
+                    My Water Prices
+                </h4>
+
+                <div class="table-responsive dashboard-table">
+
+                    <table class="table table-hover mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Container Size</th>
+                                <th>Price (KSh)</th>
+                                <th>Availability</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for price in my_vendor_prices %}
+
+                                <tr>
+                                    <td>
+                                        {{ price.container_size_litres }} litres
+                                    </td>
+
+                                    <td>
+                                        KSh {{ price.price }}
+                                    </td>
+
+                                    <td>
+                                        {% if price.is_available %}
+                                            <span class="badge bg-success">
+                                                Available
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                Unavailable
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ price.updated_at|date:"d M Y" }}
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 dashboard-muted">
+                                        You have not added any water prices yet.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="dashboard-card text-center py-5 mb-4">
+
+                <i class="bi bi-shop display-4 text-primary"></i>
+
+                <h4 class="fw-bold mt-3">
+                    Set Up Your Vendor Profile
+                </h4>
+
+                <p class="dashboard-muted">
+                    Register your water business to start listing your prices.
+                </p>
+
+                <a href="{% url 'register_vendor' %}"
+                   class="btn btn-primary dashboard-action mt-2">
+                    Register as a Vendor
+                </a>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="d-flex flex-wrap gap-2 mb-5">
+
+            <a href="{% url 'vendor_list' %}"
+               class="btn btn-outline-primary dashboard-action">
+                View All Vendors
+            </a>
+
+            {% if vendor_profile %}
+                <a href="{% url 'manage_vendor_prices' %}"
+                   class="btn btn-primary dashboard-action">
+                    Manage My Prices
+                </a>
+            {% endif %}
+
+        </div>
+
+
+    <!-- COMMUNITY MEMBER DASHBOARD -->
+    {% else %}
+
+        <div class="mb-4">
+            <h4 class="dashboard-section-title">
+                Community Dashboard
+            </h4>
+
+            <p class="dashboard-muted">
+                Track your water reports and stay informed about your community.
+            </p>
+        </div>
+
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>My Reports</p>
+                    <h3>{{ my_reports_count }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>Pending</p>
+                    <h3 class="text-warning">{{ my_pending_reports }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>In Progress</p>
+                    <h3 class="text-info">{{ my_in_progress_reports }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="dashboard-card">
+                    <p>Resolved</p>
+                    <h3 class="text-success">{{ my_resolved_reports }}</h3>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="d-flex flex-wrap gap-2 mb-5">
+
+            <a href="{% url 'create_report' %}"
+               class="btn btn-primary dashboard-action">
+                <i class="bi bi-plus-circle me-1"></i>
+                Report a Water Issue
+            </a>
+
+            <a href="{% url 'my_reports' %}"
+               class="btn btn-outline-primary dashboard-action">
+                <i class="bi bi-file-earmark-text me-1"></i>
+                View My Reports
+            </a>
+
+        </div>
+
+
+        <div class="mb-5">
+
+            <h4 class="dashboard-section-title">
+                My Recent Reports
+            </h4>
+
+            <div class="table-responsive dashboard-table">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Report</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for report in my_reports %}
+
+                            <tr>
+                                <td>{{ report.title }}</td>
+
+                                <td>
+                                    {{ report.get_report_type_display }}
+                                </td>
+
+                                <td>{{ report.location }}</td>
+
+                                <td>
+                                    {% if report.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    {% elif report.status == 'in_progress' %}
+                                        <span class="badge bg-info text-dark">
+                                            In Progress
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            Resolved
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ report.created_at|date:"d M Y" }}</td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="5" class="text-center py-4 dashboard-muted">
+                                    You have not submitted any reports yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <div class="mb-5">
+
+            <h4 class="dashboard-section-title">
+                Community Water Overview
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Total Community Reports</p>
+                        <h3>{{ total_reports }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Registered Water Vendors</p>
+                        <h3>{{ total_vendors }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <p>Available Water Prices</p>
+                        <h3>{{ available_prices }}</h3>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- DASHBOARD CHARTS -->
+    {% if is_admin or is_community_member %}
+
+        <div class="mb-4">
+            <h4 class="dashboard-section-title">
+                Water Activity Analytics
+            </h4>
+
+            <p class="dashboard-muted">
+                Visual summaries of community water reports and vendor activity.
+            </p>
+        </div>
+
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-lg-4">
+                <div class="dashboard-chart-card">
+                    <h6 class="fw-bold mb-3">Report Status</h6>
+
+                    <div class="dashboard-chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="dashboard-chart-card">
+                    <h6 class="fw-bold mb-3">Report Categories</h6>
+
+                    <div class="dashboard-chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="dashboard-chart-card">
+                    <h6 class="fw-bold mb-3">Vendor Statistics</h6>
+
+                    <div class="dashboard-chart-container">
+                        <canvas id="vendorChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        {{ status_chart_labels|json_script:"status-labels" }}
+        {{ status_chart_data|json_script:"status-data" }}
+
+        {{ category_chart_labels|json_script:"category-labels" }}
+        {{ category_chart_data|json_script:"category-data" }}
+
+        {{ vendor_chart_labels|json_script:"vendor-labels" }}
+        {{ vendor_chart_data|json_script:"vendor-data" }}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{% if is_admin or is_community_member %}
+
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const statusLabels = JSON.parse(
+            document.getElementById('status-labels').textContent
+        );
+
+        const statusData = JSON.parse(
+            document.getElementById('status-data').textContent
+        );
+
+        const categoryLabels = JSON.parse(
+            document.getElementById('category-labels').textContent
+        );
+
+        const categoryData = JSON.parse(
+            document.getElementById('category-data').textContent
+        );
+
+        const vendorLabels = JSON.parse(
+            document.getElementById('vendor-labels').textContent
+        );
+
+        const vendorData = JSON.parse(
+            document.getElementById('vendor-data').textContent
+        );
+
+
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusData,
+                    backgroundColor: [
+                        '#f0ad4e',
+                        '#0dcaf0',
+                        '#198754'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Reports',
+                    data: categoryData,
+                    backgroundColor: [
+                        '#0d6efd',
+                        '#fd7e14',
+                        '#198754'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+
+        new Chart(document.getElementById('vendorChart'), {
+            type: 'bar',
+            data: {
+                labels: vendorLabels,
+                datasets: [{
+                    label: 'Vendors',
+                    data: vendorData,
+                    backgroundColor: [
+                        '#0d6efd',
+                        '#198754',
+                        '#6f42c1'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+    });
+</script>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,191 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | MajiLens{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="container pt-4 pb-5">
+    <div class="row align-items-center g-4">
+
+        <div class="col-lg-6">
+            <span class="badge rounded-pill hero-badge mb-3">
+                Smart Water Resource Management
+            </span>
+
+            <h1 class="display-4 fw-bold mb-3">
+                Discover, Monitor and Report Water Resources.
+            </h1>
+
+            <p class="lead mb-4">
+                MajiLens connects communities with reliable water
+                information, helping people discover water sources,
+                monitor availability and report water-related issues.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="#" class="btn btn-primary btn-lg">
+                    Explore Water Sources
+                </a>
+
+                <a href="#" class="btn btn-outline-primary btn-lg">
+                    Report an Issue
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm overflow-hidden">
+                <img src="{% static 'images/hero-water.jpg' %}"
+                     alt="Community member collecting water at a public water point"
+                     class="img-fluid w-100"
+                     style="height: 300px; object-fit: cover;">
+
+                <div class="card-body p-4 text-center">
+                    <h2 class="h4 fw-bold mb-3">
+                        Water Information at Your Fingertips
+                    </h2>
+
+                    <p>
+                        Access community water source information
+                        and stay informed about reported water issues.
+                    </p>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-6">
+                            <div class="stat-tile p-3 rounded">
+                                <h3 class="h5 fw-bold stat-title mb-1">Explore</h3>
+                                <small>Find water sources</small>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="stat-tile p-3 rounded">
+                                <h3 class="h5 fw-bold stat-title mb-1">Report</h3>
+                                <small>Flag water issues</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container py-5">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">What You Can Do with MajiLens</h2>
+        <p class="text-body-secondary">
+            Tools designed to improve access to water information.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Explore Water Sources -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-lift h-100 overflow-hidden">
+                <img src="{% static 'images/water-sources.jpg' %}"
+                     alt="Community water source"
+                     class="card-img-top"
+                     style="height: 210px; object-fit: cover;">
+
+                <div class="card-body p-4">
+                    <h3 class="h5 fw-bold">Explore Water Sources</h3>
+                    <p class="mb-0">
+                        Discover available water sources and
+                        access useful information about them.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Water Issues -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-lift h-100 overflow-hidden">
+                <img src="{% static 'images/report-issue.jpg' %}"
+                     alt="Resident inspecting a damaged water tap"
+                     class="card-img-top"
+                     style="height: 210px; object-fit: cover;">
+
+                <div class="card-body p-4">
+                    <h3 class="h5 fw-bold">Report Water Issues</h3>
+                    <p class="mb-0">
+                        Report water shortages, interruptions
+                        and other water-related problems.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Community Reports -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-lift h-100 overflow-hidden">
+                <img src="{% static 'images/community-reports.jpg' %}"
+                     alt="Community members discussing water availability"
+                     class="card-img-top"
+                     style="height: 210px; object-fit: cover;">
+
+                <div class="card-body p-4">
+                    <h3 class="h5 fw-bold">View Community Reports</h3>
+                    <p class="mb-0">
+                        Stay updated on reported water issues
+                        within different communities.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Water Vendors Section -->
+<section class="container pb-5">
+    <div class="row align-items-center g-4">
+
+        <div class="col-lg-6">
+            <img src="{% static 'images/water-vendors.jpg' %}"
+                 alt="Local water vendor with clean 20-litre water containers"
+                 class="img-fluid rounded-4 shadow-sm w-100"
+                 style="height: 300px; object-fit: cover;">
+        </div>
+
+        <div class="col-lg-6">
+            <span class="badge rounded-pill hero-badge mb-3">
+                Water Vendors
+            </span>
+
+            <h2 class="fw-bold mb-3">
+                Find Water Vendors and Compare Prices
+            </h2>
+
+            <p class="mb-0">
+                Discover local water vendors, explore available
+                20-litre containers and compare reported prices
+                to make informed choices.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- Call To Action -->
+<section class="container pb-5">
+    <div class="cta-box rounded-4 text-center p-5">
+        <h2 class="fw-bold mb-3">Help your community stay informed</h2>
+        <p class="mb-4">
+            Create a free account and start reporting water issues today.
+        </p>
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg">
+            Sign Up
+        </a>
+    </div>
+</section>
+
+{% endblock %}

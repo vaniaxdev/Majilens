@@ -1,0 +1,74 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Water Price | MajiLens{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+
+            <div class="mb-4">
+                <span class="text-primary fw-semibold">
+                    VENDOR DASHBOARD
+                </span>
+
+                <h1 class="fw-bold mt-2">
+                    Edit Water Price
+                </h1>
+
+                <p class="text-body-secondary">
+                    Update the price or availability of your water container.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            <div class="mb-4">
+
+                                <label for="{{ field.id_for_label }}"
+                                       class="form-label fw-semibold">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Update Price
+                            </button>
+
+                            <a href="{% url 'manage_vendor_prices' %}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,92 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Payments | MajiLens{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">My Payments</h2>
+        <p class="text-muted">
+            View your M-Pesa water purchase transactions.
+        </p>
+    </div>
+
+    {% if transactions %}
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Vendor</th>
+                        <th>Quantity</th>
+                        <th>Amount</th>
+                        <th>Receipt</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>
+                            {{ transaction.created_at|date:"d M Y, H:i" }}
+                        </td>
+
+                        <td>
+                            {% if transaction.vendor_price %}
+                                {{ transaction.vendor_price.vendor.name }}
+                            {% else %}
+                                Unknown vendor
+                            {% endif %}
+                        </td>
+
+                        <td>{{ transaction.quantity }}</td>
+
+                        <td>
+                            KSh {{ transaction.amount }}
+                        </td>
+
+                        <td>
+                            {% if transaction.mpesa_receipt_number %}
+                                {{ transaction.mpesa_receipt_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if transaction.status == 'SUCCESS' %}
+                                <span class="badge bg-success">
+                                    Successful
+                                </span>
+                            {% elif transaction.status == 'PENDING' %}
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Failed
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <h5>No transactions yet</h5>
+        <p class="text-muted mb-0">
+            Your water purchases will appear here.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

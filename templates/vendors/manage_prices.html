@@ -1,0 +1,126 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Water Prices | MajiLens{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="mb-4">
+        <span class="text-primary fw-semibold">
+            VENDOR DASHBOARD
+        </span>
+
+        <h1 class="fw-bold mt-2">
+            Manage Water Prices
+        </h1>
+
+        <p class="text-body-secondary">
+            Add and update the prices of your available water containers.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Add a Water Price
+                    </h5>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}"
+                                       class="form-label fw-semibold">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Price
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Your Listed Prices
+                    </h5>
+
+                    {% for price in prices %}
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-3">
+
+                            <div>
+                                <h6 class="fw-semibold mb-1">
+                                    {{ price.container_size_litres }} Litres
+                                </h6>
+
+                                <small class="text-body-secondary">
+                                    Updated {{ price.updated_at|date:"d M Y" }}
+                                </small>
+                            </div>
+
+                            <div class="text-end">
+                                <h6 class="fw-bold text-primary mb-1">
+                                    KSh {{ price.price }}
+                                </h6>
+
+                                {% if price.is_available %}
+                                    <span class="badge bg-success">
+                                        Available
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Unavailable
+                                    </span>
+                                {% endif %}
+
+                                <div class="mt-2">
+                                    <a href="{% url 'edit_vendor_price' price.id %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit Price
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-body-secondary">
+                            You haven't added any water prices yet.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

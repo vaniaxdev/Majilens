@@ -1,0 +1,118 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | MajiLens{% endblock %}
+
+{% block content %}
+
+<!-- About Hero Section -->
+<section class="container py-5">
+    <div class="row align-items-center g-5">
+
+        <div class="col-lg-6">
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <img src="{% static 'images/majilens-drop.png' %}"
+                     alt="MajiLens water droplet"
+                     style="width: 38px; height: 42px; object-fit: contain;">
+
+                <span class="eyebrow">ABOUT MAJILENS</span>
+            </div>
+
+            <h1 class="display-4 fw-bold mb-4">
+                Making water information clearer for everyone.
+            </h1>
+
+            <p class="lead">
+                MajiLens is a community-focused platform designed
+                to improve access to reliable water information.
+            </p>
+
+            <p>
+                It helps residents discover water sources, share
+                updates about water availability, report interruptions
+                and access information about local water vendors.
+            </p>
+
+            <p>
+                By bringing community-reported information together,
+                MajiLens helps people make more informed decisions
+                about their daily water needs.
+            </p>
+
+        </div>
+
+        <div class="col-lg-6">
+            <div class="overflow-hidden rounded-4 shadow-sm">
+                <img src="{% static 'images/community-reports.jpg' %}"
+                     alt="Community members discussing water availability"
+                     class="img-fluid w-100"
+                     style="height: 390px; object-fit: cover;">
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Vision, Mission and Approach -->
+<section class="container pb-5">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">What Guides Us</h2>
+        <p class="text-body-secondary">
+            The principles behind our approach to community water information.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card card-lift h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-eye feature-icon icon-blue"></i>
+
+                    <h2 class="h5 fw-bold mt-3">Our Vision</h2>
+
+                    <p class="mb-0">
+                        Communities with better access to timely
+                        and useful water information.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-lift h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-bullseye feature-icon icon-green"></i>
+
+                    <h2 class="h5 fw-bold mt-3">Our Mission</h2>
+
+                    <p class="mb-0">
+                        To connect communities through accessible
+                        water information and reporting tools.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-lift h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-people feature-icon icon-purple"></i>
+
+                    <h2 class="h5 fw-bold mt-3">Our Approach</h2>
+
+                    <p class="mb-0">
+                        Encouraging community participation
+                        and transparent information sharing.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

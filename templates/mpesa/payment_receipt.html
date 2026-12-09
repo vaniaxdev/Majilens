@@ -1,0 +1,202 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Payment Receipt | MajiLens{% endblock %}
+
+{% block extra_css %}
+<style>
+    .receipt-container {
+        max-width: 750px;
+        margin: 50px auto;
+    }
+
+    .receipt-card {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .receipt-header {
+        background: #f0f9f5;
+        padding: 35px 20px;
+        text-align: center;
+    }
+
+    .receipt-icon {
+        font-size: 48px;
+        color: #198754;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+    .receipt-row:last-child {
+        border-bottom: none;
+    }
+
+    .receipt-label {
+        color: #6c757d;
+    }
+
+    .receipt-value {
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    @media print {
+        header, footer, .no-print {
+            display: none !important;
+        }
+
+        .receipt-container {
+            margin: 0 auto;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .receipt-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container receipt-container">
+
+    <div class="card receipt-card shadow-sm">
+
+        <div class="receipt-header">
+            {% if transaction.status == 'SUCCESS' %}
+                <i class="bi bi-check-circle-fill receipt-icon"></i>
+                <h3 class="fw-bold mt-3">Payment Successful</h3>
+                <p class="text-muted mb-0">
+                    Your MajiLens water purchase receipt
+                </p>
+            {% elif transaction.status == 'PENDING' %}
+                <i class="bi bi-clock-history receipt-icon text-warning"></i>
+                <h3 class="fw-bold mt-3">Payment Pending</h3>
+                <p class="text-muted mb-0">
+                    Your payment has not yet been confirmed.
+                </p>
+            {% else %}
+                <i class="bi bi-x-circle-fill receipt-icon text-danger"></i>
+                <h3 class="fw-bold mt-3">Payment Failed</h3>
+                <p class="text-muted mb-0">
+                    This transaction was not successful.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+
+            <div class="text-center mb-4">
+                <h4 class="fw-bold">MajiLens</h4>
+                <p class="text-muted mb-0">
+                    Clear information. Stronger communities.
+                </p>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Transaction ID</span>
+                <span class="receipt-value">#{{ transaction.id }}</span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Payment Date</span>
+                <span class="receipt-value">
+                    {{ transaction.created_at|date:"d M Y, H:i" }}
+                </span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Vendor</span>
+                <span class="receipt-value">
+                    {% if transaction.vendor_price %}
+                        {{ transaction.vendor_price.vendor.name }}
+                    {% else %}
+                        Unknown vendor
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Container Size</span>
+                <span class="receipt-value">
+                    {% if transaction.vendor_price %}
+                        {{ transaction.vendor_price.container_size }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Quantity</span>
+                <span class="receipt-value">
+                    {{ transaction.quantity }}
+                </span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Phone Number</span>
+                <span class="receipt-value">
+                    {{ transaction.phone_number }}
+                </span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">M-Pesa Receipt Number</span>
+                <span class="receipt-value">
+                    {{ transaction.mpesa_receipt_number|default:"Not yet available" }}
+                </span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-label">Payment Status</span>
+                <span class="receipt-value">
+                    {{ transaction.get_status_display }}
+                </span>
+            </div>
+
+            <div class="receipt-row mt-3">
+                <span class="fw-bold">Total Amount</span>
+                <span class="fw-bold text-success fs-5">
+                    KSh {{ transaction.amount }}
+                </span>
+            </div>
+
+            {% if transaction.result_description %}
+                <p class="small text-muted mt-3">
+                    {{ transaction.result_description }}
+                </p>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 justify-content-center mt-4 no-print">
+
+                <button onclick="window.print()"
+                        class="btn btn-primary">
+                    <i class="bi bi-printer me-1"></i>
+                    Print Receipt
+                </button>
+
+                <a href="{% url 'transaction_history' %}"
+                   class="btn btn-outline-secondary">
+                    Back to My Payments
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

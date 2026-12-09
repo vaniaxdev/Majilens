@@ -1,0 +1,176 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | MajiLens{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <img src="{% static 'images/majilens-drop.png' %}"
+                             alt="MajiLens water droplet"
+                             class="auth-brand-drop">
+
+                        <h1 class="h3 fw-bold mt-3">Create Your Account</h1>
+
+                        <p class="text-body-secondary">
+                            Join your community on MajiLens.
+                        </p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label">
+                                    First Name
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="first_name"
+                                       name="first_name"
+                                       placeholder="First name"
+                                       autocomplete="given-name"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label">
+                                    Last Name
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="last_name"
+                                       name="last_name"
+                                       placeholder="Last name"
+                                       autocomplete="family-name"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="email" class="form-label">
+                                    Email Address
+                                </label>
+                                <input type="email"
+                                       class="form-control"
+                                       id="email"
+                                       name="email"
+                                       placeholder="Enter your email"
+                                       autocomplete="email"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="phone_number" class="form-label">
+                                    Phone Number
+                                </label>
+                                <input type="tel"
+                                       class="form-control"
+                                       id="phone_number"
+                                       name="phone_number"
+                                       placeholder="e.g. 0712345678"
+                                       autocomplete="tel"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="county" class="form-label">
+                                    County
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="county"
+                                       name="county"
+                                       placeholder="Your county"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="account_type" class="form-label">
+                                    Account Type
+                                </label>
+                                <select class="form-select"
+                                        id="account_type"
+                                        name="account_type"
+                                        required>
+                                    <option value="">Choose account type</option>
+                                    <option value="community_member">
+                                        Community Member
+                                    </option>
+                                    <option value="water_provider">
+                                        Water Provider
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="password" class="form-label">
+                                    Password
+                                </label>
+                                <div class="input-group">
+                                    <input type="password"
+                                           class="form-control"
+                                           id="password"
+                                           name="password"
+                                           placeholder="Create a password"
+                                           autocomplete="new-password"
+                                           required>
+                                    <button class="btn btn-outline-secondary toggle-password"
+                                            type="button"
+                                            data-target="password">
+                                        👁
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="confirm_password" class="form-label">
+                                    Confirm Password
+                                </label>
+                                <div class="input-group">
+                                    <input type="password"
+                                           class="form-control"
+                                           id="confirm_password"
+                                           name="confirm_password"
+                                           placeholder="Confirm your password"
+                                           autocomplete="new-password"
+                                           required>
+                                    <button class="btn btn-outline-secondary toggle-password"
+                                            type="button"
+                                            data-target="confirm_password">
+                                        👁
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100 mt-4">
+                            Create Account
+                        </button>
+
+                    </form>
+
+                    <p class="text-center mt-4 mb-0">
+                        Already have an account?
+                        <a href="{% url 'login' %}">Log in</a>
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

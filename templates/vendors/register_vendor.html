@@ -1,0 +1,281 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Register as a Vendor | MajiLens{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+                <span class="text-primary fw-semibold">
+                    WATER PROVIDER REGISTRATION
+                </span>
+
+                <h1 class="fw-bold mt-2">
+                    Register Your Water Business
+                </h1>
+
+                <p class="text-body-secondary">
+                    Join MajiLens and help your community find
+                    accessible water supply services.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <form method="POST" id="vendorRegistrationForm">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                            {% if field.is_hidden %}
+                                {{ field }}
+                            {% else %}
+                                <div class="mb-4">
+
+                                    <label for="{{ field.id_for_label }}"
+                                           class="form-label fw-semibold">
+                                        {{ field.label }}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="mb-4">
+                            <h5 class="fw-bold">Business Location on Map</h5>
+
+                            <p class="text-body-secondary small">
+                                Search for your business location, then
+                                move the marker to your exact business
+                                location.
+                            </p>
+
+                            <button type="button"
+                                    id="findLocationButton"
+                                    class="btn btn-outline-primary mb-3">
+                                <i class="bi bi-geo-alt"></i>
+                                Find My Business Location
+                            </button>
+
+                            <div id="locationMessage"
+                                 class="small mb-3 text-body-secondary">
+                                Enter your county and business location
+                                above, then click the button.
+                            </div>
+
+                            <div id="vendorLocationMap"
+                                 style="height: 350px; width: 100%;
+                                        border-radius: 12px;
+                                        border: 1px solid #dee2e6;">
+                            </div>
+
+                            <div class="small text-success mt-2"
+                                 id="coordinateConfirmation">
+                                No map location selected yet.
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary px-4">
+                            Register Business
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const countyField = document.getElementById('id_county');
+    const locationField = document.getElementById('id_location');
+    const latitudeField = document.getElementById('id_latitude');
+    const longitudeField = document.getElementById('id_longitude');
+
+    const findButton = document.getElementById('findLocationButton');
+    const message = document.getElementById('locationMessage');
+    const confirmation = document.getElementById(
+        'coordinateConfirmation'
+    );
+
+    const map = L.map('vendorLocationMap').setView(
+        [-0.0236, 37.9062],
+        6
+    );
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    let marker = null;
+
+    function updateCoordinates(lat, lng) {
+        latitudeField.value = lat.toFixed(6);
+        longitudeField.value = lng.toFixed(6);
+
+        confirmation.textContent =
+            'Location selected successfully. You can move the marker to adjust it.';
+
+        confirmation.className =
+            'small text-success mt-2';
+    }
+
+    function placeMarker(lat, lng) {
+
+        if (marker) {
+            marker.setLatLng([lat, lng]);
+        } else {
+            marker = L.marker([lat, lng], {
+                draggable: true
+            }).addTo(map);
+
+            marker.on('dragend', function () {
+                const position = marker.getLatLng();
+
+                updateCoordinates(
+                    position.lat,
+                    position.lng
+                );
+            });
+        }
+
+        updateCoordinates(lat, lng);
+
+        marker.bindPopup(
+            'Your business location. Drag this marker to adjust.'
+        ).openPopup();
+
+        map.setView([lat, lng], 16);
+    }
+
+    findButton.addEventListener('click', async function () {
+
+        const county = countyField.value.trim();
+        const location = locationField.value.trim();
+
+        if (!county || !location) {
+            message.textContent =
+                'Please enter your county and business location first.';
+
+            message.className = 'small text-danger mb-3';
+            return;
+        }
+
+        findButton.disabled = true;
+        findButton.textContent = 'Searching location...';
+
+        message.textContent = 'Searching OpenStreetMap...';
+        message.className = 'small text-body-secondary mb-3';
+
+        try {
+
+            const query = `${location}, ${county}, Kenya`;
+
+            const url =
+                'https://nominatim.openstreetmap.org/search?' +
+                new URLSearchParams({
+                    q: query,
+                    format: 'jsonv2',
+                    limit: '1',
+                    countrycodes: 'ke'
+                });
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error('Location search failed.');
+            }
+
+            const results = await response.json();
+
+            if (!results.length) {
+                message.textContent =
+                    'Location not found. Try entering a more specific business location.';
+
+                message.className = 'small text-danger mb-3';
+                return;
+            }
+
+            const result = results[0];
+
+            const lat = parseFloat(result.lat);
+            const lng = parseFloat(result.lon);
+
+            placeMarker(lat, lng);
+
+            message.textContent =
+                'Location found! Check the marker and move it if necessary.';
+
+            message.className = 'small text-success mb-3';
+
+        } catch (error) {
+
+            message.textContent =
+                'Could not find this location. Please try again.';
+
+            message.className = 'small text-danger mb-3';
+
+        } finally {
+
+            findButton.disabled = false;
+            findButton.textContent = 'Find My Business Location';
+
+        }
+    });
+
+    document.getElementById('vendorRegistrationForm')
+        .addEventListener('submit', function (event) {
+
+            if (!latitudeField.value || !longitudeField.value) {
+                event.preventDefault();
+
+                message.textContent =
+                    'Please find and select your business location on the map before registering.';
+
+                message.className = 'small text-danger mb-3';
+
+                document.getElementById('vendorLocationMap')
+                    .scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+    setTimeout(function () {
+        map.invalidateSize();
+    }, 300);
+
+});
+</script>
+
+{% endblock %}
